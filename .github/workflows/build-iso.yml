@@ -48,7 +48,7 @@ jobs:
           cd ~/buildroot
           make genzos_x86_64_defconfig
           make olddefconfig
-          make -j$(nproc)
+          make
 
       - name: Prepare final genz-os-v0.1.iso
         run: |
