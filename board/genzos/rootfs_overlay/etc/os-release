@@ -1,6 +1,6 @@
 NAME="GenZ OS"
-VERSION="1.1 Alpha (Liquid Glass)"
+VERSION="1.2 Alpha (Liquid Glass)"
 ID=genzos
-VERSION_ID=1.1
-PRETTY_NAME="GenZ OS 1.1 — Independent Linux"
+VERSION_ID=1.2
+PRETTY_NAME="GenZ OS 1.2 — Independent Linux"
 HOME_URL="https://github.com"
