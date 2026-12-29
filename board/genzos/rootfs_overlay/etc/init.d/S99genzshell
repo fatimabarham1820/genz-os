@@ -1,22 +1,20 @@
 #!/bin/sh
-# Auto-launch GenZ OS Liquid Glass Shell on minimal Xorg
-
 case "$1" in
   start)
     echo "Starting GenZ OS Liquid Glass Shell..."
     export DISPLAY=:0
     export HOME=/root
     (
-      /usr/bin/Xorg :0 -nolisten tcp vt1 >/var/log/xorg.log 2>&1 &
-      sleep 2
-      /opt/electron/electron /opt/genz-shell --no-sandbox --disable-gpu-sandbox --kiosk >/var/log/genzshell.log 2>&1
+      if ! pidof Xorg >/dev/null 2>&1; then
+        /usr/bin/Xorg :0 -nolisten tcp vt1 >/var/log/xorg.log 2>&1 &
+      fi
+      sleep 3
+      /opt/electron/electron /opt/genz-shell \
+        --no-sandbox --disable-gpu --disable-dev-shm-usage --kiosk \
+        >/var/log/genzshell.log 2>&1
     ) &
     ;;
   stop)
     killall electron Xorg 2>/dev/null || true
-    ;;
-  *)
-    echo "Usage: $0 {start|stop}"
-    exit 1
     ;;
 esac
