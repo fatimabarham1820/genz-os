@@ -1,0 +1,3 @@
+# GenZ OS external Buildroot options
+menu "GenZ OS Custom Packages"
+endmenu
