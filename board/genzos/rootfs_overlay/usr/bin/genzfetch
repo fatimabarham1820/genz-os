@@ -1,6 +1,6 @@
 #!/bin/sh
 echo "   ██████╗ ███████╗███╗   ██╗███████╗"
-echo "  ██╔════╝ ██╔════╝████╗  ██║╚══███╔╝   GenZ OS v1.0 (Liquid Glass)"
+echo "  ██╔════╝ ██╔════╝████╗  ██║╚══███╔╝   GenZ OS v1.1 (Liquid Glass)"
 echo "  ██║  ███╗█████╗  ██╔██╗ ██║  ███╔╝    Base: Buildroot (0% Debian)"
 echo "  ██║   ██║██╔══╝  ██║╚██╗██║ ███╔╝     Kernel: $(uname -r)"
 echo "  ╚██████╔╝███████╗██║ ╚████║███████╗   Arch: $(uname -m)"
