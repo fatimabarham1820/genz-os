@@ -277,7 +277,7 @@
         <div id="hero-date" class="text-base lg:text-lg font-normal text-white/90 mt-1 text-drop">Samedi, 27 Déc</div>
         <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] text-white/90 backdrop-blur-md">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
-          GenZ OS 0.1 · Linux 6.12
+          GenZ OS 1.4 · Linux 6.12
         </div>
       </section>
 
@@ -803,7 +803,7 @@
             const [cmd, arg] = raw.split(/\s+/);
             if (cmd === 'help') add('Commandes : genzfetch, uname, ls, cat /system/os-release, pkg list, clear');
             else if (cmd === 'clear') out.innerHTML = '';
-            else if (cmd === 'genzfetch') add(`<pre class="text-sky-300 leading-tight my-1">  ██████╗ ███████╗███╗   ██╗███████╗\n ██╔════╝ ██╔════╝████╗  ██║╚══███╔╝  <span class="text-white">GenZ OS 0.1 Liquid Glass</span>\n ██║  ███╗█████╗  ██╔██╗ ██║  ███╔╝   <span class="text-emerald-300">Base: Buildroot (0 % Debian)</span>\n ██║   ██║██╔══╝  ██║╚██╗██║ ███╔╝    <span class="text-white">Noyau: Linux 6.12.14 x86_64</span>\n ╚██████╔╝███████╗██║ ╚████║███████╗  <span class="text-purple-300">RAM: 0.5 Go / 4 Go</span></pre>`);
+            else if (cmd === 'genzfetch') add(`<pre class="text-sky-300 leading-tight my-1">  ██████╗ ███████╗███╗   ██╗███████╗\n ██╔════╝ ██╔════╝████╗  ██║╚══███╔╝  <span class="text-white">GenZ OS 1.4 Liquid Glass</span>\n ██║  ███╗█████╗  ██╔██╗ ██║  ███╔╝   <span class="text-emerald-300">Base: Buildroot (0 % Debian)</span>\n ██║   ██║██╔══╝  ██║╚██╗██║ ███╔╝    <span class="text-white">Noyau: Linux 6.12.14 x86_64</span>\n ╚██████╔╝███████╗██║ ╚████║███████╗  <span class="text-purple-300">RAM: 0.5 Go / 4 Go</span></pre>`);
             else if (cmd === 'uname') add('Linux genzos 6.12.14-genzos #1 SMP x86_64 Buildroot GNU/Linux');
             else if (cmd === 'ls') add((vfs[arg || '/home/genz']?.children || ['Dossier introuvable']).join('   '));
             else if (cmd === 'cat') add(`<pre class="whitespace-pre-wrap text-slate-200">${esc(vfs[arg]?.content || 'Fichier introuvable')}</pre>`);

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, screen, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -60,9 +60,10 @@ ipcMain.handle('os:power', async (_e, action) => {
 
 function createShellWindow() {
   const win = new BrowserWindow({
-    fullscreen: true,
+    x: 0, y: 0,
+    
     frame: false,
-    kiosk: true,
+    
     backgroundColor: '#8ea4f8',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -71,7 +72,16 @@ function createShellWindow() {
       webviewTag: true
     }
   });
-  win.loadFile(path.join(__dirname, 'index.html'));
+  win.loadFile(path.join(__dirname, 'index.html')
+
+  const __b = screen.getPrimaryDisplay().bounds;
+  win.setBounds({ x: 0, y: 0, width: __b.width, height: __b.height });
+  win.setPosition(0, 0);
+  win.webContents.on('did-finish-load', () => {
+    const z = Math.min(1, __b.width / 1440, __b.height / 860);
+    win.webContents.setZoomFactor(z);
+  });
+);
 }
 
 app.whenReady().then(createShellWindow);
