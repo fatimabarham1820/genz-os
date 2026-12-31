@@ -50,15 +50,15 @@ jobs:
           make olddefconfig
           make
 
-      - name: Prepare final genz-os-v1.2.iso
+      - name: Prepare final genz-os-v1.3.iso
         run: |
           mkdir -p "${GITHUB_WORKSPACE}/dist"
-          cp ~/buildroot/output/images/rootfs.iso9660 "${GITHUB_WORKSPACE}/dist/genz-os-v1.2-x86_64.iso"
-          ls -lh "${GITHUB_WORKSPACE}/dist/genz-os-v1.2-x86_64.iso"
+          cp ~/buildroot/output/images/rootfs.iso9660 "${GITHUB_WORKSPACE}/dist/genz-os-v1.3-x86_64.iso"
+          ls -lh "${GITHUB_WORKSPACE}/dist/genz-os-v1.3-x86_64.iso"
 
       - name: Upload GenZ OS ISO Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: genz-os-v1.2-x86_64-iso
-          path: dist/genz-os-v1.2-x86_64.iso
+          name: genz-os-v1.3-x86_64-iso
+          path: dist/genz-os-v1.3-x86_64.iso
           retention-days: 14

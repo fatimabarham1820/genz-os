@@ -7,10 +7,7 @@ ELECTRON_VERSION="33.2.1"
 ELECTRON_ZIP="/tmp/electron-v${ELECTRON_VERSION}-linux-x64.zip"
 ELECTRON_URL="https://github.com/electron/electron/releases/download/v${ELECTRON_VERSION}/electron-v${ELECTRON_VERSION}-linux-x64.zip"
 
-WINE_TAR="/tmp/wine-proton-11.0-3-amd64-wow64.tar.xz"
-WINE_URL="https://github.com/Kron4ek/Wine-Builds/releases/download/proton-11.0-3/wine-proton-11.0-3-amd64-wow64.tar.xz"
-
-mkdir -p "${TARGET_DIR}/opt/genz-shell/vendor" "${TARGET_DIR}/opt/electron" "${TARGET_DIR}/opt/wine"
+mkdir -p "${TARGET_DIR}/opt/genz-shell/vendor" "${TARGET_DIR}/opt/electron"
 cp -r "${REPO_ROOT}/shell/"* "${TARGET_DIR}/opt/genz-shell/"
 
 # 1. Bundle Tailwind & Lucide locally for 100% offline UI
@@ -26,18 +23,18 @@ fi
 unzip -q -o "${ELECTRON_ZIP}" -d "${TARGET_DIR}/opt/electron"
 chmod +x "${TARGET_DIR}/opt/electron/electron"
 
-# 3. Precompiled Wine-Proton WoW64 (.exe 32-bit & 64-bit engine)
-if [ ! -f "${WINE_TAR}" ]; then
-  curl -fsSL -o "${WINE_TAR}" "${WINE_URL}"
-fi
-tar -xf "${WINE_TAR}" --strip-components=1 -C "${TARGET_DIR}/opt/wine"
-ln -sf /opt/wine/bin/wine "${TARGET_DIR}/usr/bin/wine"
-
+# 3. On-demand .exe engine installer (keeps ISO fast & lightweight!)
 cat << 'WWRAP' > "${TARGET_DIR}/usr/bin/genz-run-exe"
 #!/bin/sh
 export DISPLAY=:0
 export WINEPREFIX=/root/.genz-wine
 export WINEDEBUG=-all
+if [ ! -x /opt/wine/bin/wine ]; then
+  mkdir -p /opt/wine
+  curl -fsSL -o /tmp/wine.tar.xz "https://github.com/Kron4ek/Wine-Builds/releases/download/proton-11.0-3/wine-proton-11.0-3-amd64-wow64.tar.xz" && \
+  tar -xf /tmp/wine.tar.xz --strip-components=1 -C /opt/wine && \
+  rm -f /tmp/wine.tar.xz
+fi
 exec /opt/wine/bin/wine "$@"
 WWRAP
 chmod +x "${TARGET_DIR}/usr/bin/genz-run-exe" "${TARGET_DIR}/etc/init.d/S99genzshell" "${TARGET_DIR}/usr/bin/genzfetch"
