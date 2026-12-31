@@ -72,8 +72,6 @@ function createShellWindow() {
       webviewTag: true
     }
   });
-  win.loadFile(path.join(__dirname, 'index.html')
-
   const __b = screen.getPrimaryDisplay().bounds;
   win.setBounds({ x: 0, y: 0, width: __b.width, height: __b.height });
   win.setPosition(0, 0);
@@ -81,7 +79,7 @@ function createShellWindow() {
     const z = Math.min(1, __b.width / 1440, __b.height / 860);
     win.webContents.setZoomFactor(z);
   });
-);
+  win.loadFile(path.join(__dirname, 'index.html'));
 }
 
 app.whenReady().then(createShellWindow);
