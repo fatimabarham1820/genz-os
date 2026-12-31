@@ -1,21 +1,21 @@
 #!/bin/sh
 case "$1" in
   start)
-    echo "Starting GenZ OS v1.0 Liquid Glass Shell..."
+    echo "Starting GenZ OS v1.4 Liquid Glass Shell..."
+    /usr/bin/Xorg :0 vt1 -nolisten tcp -noreset > /var/log/xorg.log 2>&1 &
+    i=0
+    while [ ! -S /tmp/.X11-unix/X0 ] && [ $i -lt 20 ]; do
+      sleep 0.5
+      i=$((i + 1))
+    done
     export DISPLAY=:0
     export HOME=/root
-    (
-      if ! pidof Xorg >/dev/null 2>&1; then
-        /usr/bin/Xorg :0 -nolisten tcp vt1 >/var/log/xorg.log 2>&1 &
-      fi
-      sleep 3
-      setxkbmap fr 2>/dev/null || true
-      /opt/electron/electron /opt/genz-shell \
-        --no-sandbox --disable-gpu --disable-dev-shm-usage --kiosk \
-        >/var/log/genzshell.log 2>&1
-    ) &
+    /usr/bin/setxkbmap fr 2>/dev/null || true
+    /usr/bin/xrandr -s 1280x720 2>/dev/null || true
+    /opt/electron/electron --no-sandbox --disable-gpu --disable-dev-shm-usage /opt/genz-shell > /var/log/genzshell.log 2>&1 &
     ;;
   stop)
     killall electron Xorg 2>/dev/null || true
     ;;
 esac
+exit 0

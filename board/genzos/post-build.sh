@@ -38,3 +38,4 @@ fi
 exec /opt/wine/bin/wine "$@"
 WWRAP
 chmod +x "${TARGET_DIR}/usr/bin/genz-run-exe" "${TARGET_DIR}/etc/init.d/S99genzshell" "${TARGET_DIR}/usr/bin/genzfetch"
+rm -f "${TARGET_DIR}/etc/init.d/S40xorg"
