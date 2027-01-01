@@ -277,7 +277,7 @@
         <div id="hero-date" class="text-base lg:text-lg font-normal text-white/90 mt-1 text-drop">Samedi, 27 Déc</div>
         <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] text-white/90 backdrop-blur-md">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
-          GenZ OS 1.5 · Linux 6.12
+          GenZ OS 2.0 · Linux 6.12
         </div>
       </section>
 
@@ -803,7 +803,7 @@
             const [cmd, arg] = raw.split(/\s+/);
             if (cmd === 'help') add('Commandes : genzfetch, uname, ls, cat /system/os-release, pkg list, clear');
             else if (cmd === 'clear') out.innerHTML = '';
-            else if (cmd === 'genzfetch') add(`<pre class="text-sky-300 leading-tight my-1">  ██████╗ ███████╗███╗   ██╗███████╗\n ██╔════╝ ██╔════╝████╗  ██║╚══███╔╝  <span class="text-white">GenZ OS 1.5 Liquid Glass</span>\n ██║  ███╗█████╗  ██╔██╗ ██║  ███╔╝   <span class="text-emerald-300">Base: Buildroot (0 % Debian)</span>\n ██║   ██║██╔══╝  ██║╚██╗██║ ███╔╝    <span class="text-white">Noyau: Linux 6.12.14 x86_64</span>\n ╚██████╔╝███████╗██║ ╚████║███████╗  <span class="text-purple-300">RAM: 0.5 Go / 4 Go</span></pre>`);
+            else if (cmd === 'genzfetch') add(`<pre class="text-sky-300 leading-tight my-1">  ██████╗ ███████╗███╗   ██╗███████╗\n ██╔════╝ ██╔════╝████╗  ██║╚══███╔╝  <span class="text-white">GenZ OS 2.0 Liquid Glass</span>\n ██║  ███╗█████╗  ██╔██╗ ██║  ███╔╝   <span class="text-emerald-300">Base: Buildroot (0 % Debian)</span>\n ██║   ██║██╔══╝  ██║╚██╗██║ ███╔╝    <span class="text-white">Noyau: Linux 6.12.14 x86_64</span>\n ╚██████╔╝███████╗██║ ╚████║███████╗  <span class="text-purple-300">RAM: 0.5 Go / 4 Go</span></pre>`);
             else if (cmd === 'uname') add('Linux genzos 6.12.14-genzos #1 SMP x86_64 Buildroot GNU/Linux');
             else if (cmd === 'ls') add((vfs[arg || '/home/genz']?.children || ['Dossier introuvable']).join('   '));
             else if (cmd === 'cat') add(`<pre class="whitespace-pre-wrap text-slate-200">${esc(vfs[arg]?.content || 'Fichier introuvable')}</pre>`);
@@ -1067,7 +1067,7 @@
   <div style="margin-top:26px;width:220px;height:5px;border-radius:999px;background:rgba(56,189,248,0.2);overflow:hidden;">
     <div id="gz-fill" style="height:100%;border-radius:999px;background:linear-gradient(90deg,#38BDF8,#0EA5E9);width:0%;"></div>
   </div>
-  <div style="margin-top:14px;font-size:12px;color:#64748B;letter-spacing:0.06em;">GenZ OS v1.5 · Linux 6.12 · Liquid Glass</div>
+  <div style="margin-top:14px;font-size:12px;color:#64748B;letter-spacing:0.06em;">GenZ OS v2.0 · Linux 6.12 · Liquid Glass</div>
 </div>
 <script>
   window.addEventListener('DOMContentLoaded', () => {
@@ -1082,6 +1082,80 @@
   });
 </script>
 <!-- GENZ_BOOT_SPLASH_END -->
+
+
+<!-- GENZ_INSTALLER_UI_START -->
+<button id="genz-inst-btn" onclick="openGenzInstaller()" style="position:fixed;top:24px;left:24px;z-index:9000;display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,0.6);background:rgba(255,255,255,0.32);backdrop-filter:blur(20px);color:#0f172a;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 8px 28px rgba(14,165,233,0.22);">
+  <span style="width:10px;height:10px;border-radius:50%;background:#0EA5E9;box-shadow:0 0 10px #38BDF8;"></span>
+  Installer GenZ OS v2.0
+</button>
+
+<div id="genz-inst-modal" style="display:none;position:fixed;inset:0;z-index:99990;align-items:center;justify-content:center;background:rgba(15,23,42,0.35);backdrop-filter:blur(10px);font-family:system-ui,-apple-system,sans-serif;">
+  <div style="width:520px;max-width:92vw;border-radius:28px;padding:28px;background:rgba(255,255,255,0.88);backdrop-filter:blur(28px);border:1px solid rgba(255,255,255,0.9);box-shadow:0 24px 60px rgba(15,23,42,0.25);color:#0f172a;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+      <div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.22em;color:#0284C7;text-transform:uppercase;">GENZ GROUP</div>
+        <div style="font-size:20px;font-weight:800;">GenZ Installer v2.0</div>
+      </div>
+      <button onclick="document.getElementById('genz-inst-modal').style.display='none'" style="width:32px;height:32px;border-radius:50%;border:none;background:rgba(15,23,42,0.08);cursor:pointer;font-weight:700;">✕</button>
+    </div>
+
+    <div id="gi-form">
+      <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;">1. Disque cible (effacé puis formaté en GPT + ext4)</label>
+      <select id="gi-disk" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:14px;background:#fff;"></select>
+
+      <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;">2. Votre compte utilisateur (sécurisé + sudo)</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+        <input id="gi-user" placeholder="Utilisateur (ex: petit)" value="petit" style="padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;">
+        <input id="gi-pass" type="password" placeholder="Mot de passe" style="padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;">
+      </div>
+
+      <button onclick="startGenzInstall()" style="width:100%;padding:12px;border-radius:14px;border:none;background:linear-gradient(90deg,#38BDF8,#0284C7);color:#fff;font-weight:800;font-size:14px;cursor:pointer;">Installer GenZ OS sur ce disque</button>
+    </div>
+
+    <div id="gi-progress-box" style="display:none;margin-top:8px;">
+      <div id="gi-status" style="font-size:13px;font-weight:600;color:#0369A1;margin-bottom:10px;">Préparation...</div>
+      <div style="width:100%;height:10px;border-radius:999px;background:#e2e8f0;overflow:hidden;">
+        <div id="gi-bar" style="width:5%;height:100%;background:linear-gradient(90deg,#38BDF8,#0284C7);transition:width 0.35s ease;"></div>
+      </div>
+      <button id="gi-reboot-btn" onclick="window.genzInstaller && window.genzInstaller.reboot()" style="display:none;margin-top:16px;width:100%;padding:12px;border-radius:14px;border:none;background:#10b981;color:#fff;font-weight:800;cursor:pointer;">Redémarrer dans GenZ OS v2.0</button>
+    </div>
+  </div>
+</div>
+
+<script>
+async function openGenzInstaller() {
+  document.getElementById('genz-inst-modal').style.display = 'flex';
+  const sel = document.getElementById('gi-disk');
+  sel.innerHTML = '<option value="">Recherche des disques...</option>';
+  if (!window.genzInstaller) { sel.innerHTML = '<option value="">Mode aperçu (IPC inactif)</option>'; return; }
+  const disks = await window.genzInstaller.listDisks();
+  sel.innerHTML = disks.length
+    ? disks.map(d => `<option value="/dev/${d.name}">/dev/${d.name} — ${d.size} ${d.model || ''}</option>`).join('')
+    : '<option value="">Aucun disque dur détecté</option>';
+}
+
+async function startGenzInstall() {
+  const disk = document.getElementById('gi-disk').value;
+  const username = document.getElementById('gi-user').value.trim();
+  const password = document.getElementById('gi-pass').value;
+  if (!disk || !username || !password) { alert('Choisis un disque, un nom et un mot de passe.'); return; }
+  document.getElementById('gi-form').style.display = 'none';
+  document.getElementById('gi-progress-box').style.display = 'block';
+  window.genzInstaller.onProgress(({ pct, msg }) => {
+    document.getElementById('gi-bar').style.width = pct + '%';
+    document.getElementById('gi-status').textContent = msg;
+  });
+  const res = await window.genzInstaller.run({ disk, username, password, hostname: 'genzos' });
+  if (res.ok) {
+    document.getElementById('gi-bar').style.width = '100%';
+    document.getElementById('gi-reboot-btn').style.display = 'block';
+  } else {
+    document.getElementById('gi-status').textContent = 'Erreur : ' + (res.error || 'installation échouée');
+  }
+}
+</script>
+<!-- GENZ_INSTALLER_UI_END -->
 
 </body>
 </html>

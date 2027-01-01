@@ -1,0 +1,74 @@
+#!/bin/sh
+set -e
+DISK="$1"
+USERNAME="$2"
+PASSWORD="$3"
+HOSTNAME="${4:-genzos}"
+
+[ -b "$DISK" ] || { echo "ERREUR: Disque invalide ($DISK)"; exit 1; }
+[ -n "$USERNAME" ] || { echo "ERREUR: Nom d'utilisateur requis"; exit 1; }
+
+echo "STEP:10:Partitionnement GPT (BIOS + UEFI + ext4) de $DISK..."
+parted -s "$DISK" mklabel gpt
+parted -s "$DISK" mkpart biosboot 1MiB 2MiB
+parted -s "$DISK" set 1 bios_grub on
+parted -s "$DISK" mkpart EFI fat32 2MiB 258MiB
+parted -s "$DISK" set 2 esp on
+parted -s "$DISK" mkpart GenZOS ext4 258MiB 100%
+sleep 1
+
+case "$DISK" in
+  *nvme*|*mmcblk*) P2="${DISK}p2"; P3="${DISK}p3" ;;
+  *)               P2="${DISK}2";  P3="${DISK}3"  ;;
+esac
+
+echo "STEP:25:Formatage des partitions EFI (FAT32) et GenZ OS (ext4)..."
+mkfs.vfat -F 32 -n GENZEFI "$P2"
+mkfs.ext4 -F -L GENZOS "$P3"
+
+echo "STEP:40:Extraction de GenZ OS v2.0 (SquashFS) vers le disque..."
+mkdir -p /mnt/target
+mount "$P3" /mnt/target
+unsquashfs -f -d /mnt/target /run/genz-live/live/genzos.squashfs >/dev/null
+
+echo "STEP:70:Installation du noyau Linux 6.12 et configuration système..."
+mkdir -p /mnt/target/boot/efi /mnt/target/boot/grub /mnt/target/etc/sudoers.d
+mount "$P2" /mnt/target/boot/efi
+cp /run/genz-live/boot/bzImage /mnt/target/boot/bzImage
+cp /run/genz-live/boot/initrd.gz /mnt/target/boot/initrd.gz
+
+ROOT_UUID=$(blkid -s UUID -o value "$P3")
+EFI_UUID=$(blkid -s UUID -o value "$P2")
+cat << FSTAB > /mnt/target/etc/fstab
+UUID=${ROOT_UUID}  /          ext4  defaults,noatime  0 1
+UUID=${EFI_UUID}   /boot/efi  vfat  umask=0077        0 2
+FSTAB
+
+echo "$HOSTNAME" > /mnt/target/etc/hostname
+chroot /mnt/target /bin/sh -c "adduser -D '$USERNAME' 2>/dev/null || true; echo '${USERNAME}:${PASSWORD}' | chpasswd"
+echo "${USERNAME} ALL=(ALL:ALL) ALL" > "/mnt/target/etc/sudoers.d/${USERNAME}"
+chmod 440 "/mnt/target/etc/sudoers.d/${USERNAME}"
+
+echo "STEP:88:Installation du chargeur GRUB2 (UEFI)..."
+mkdir -p /mnt/target/boot/efi/EFI/BOOT
+if [ -f /run/genz-live/EFI/BOOT/BOOTX64.EFI ]; then
+  cp /run/genz-live/EFI/BOOT/BOOTX64.EFI /mnt/target/boot/efi/EFI/BOOT/BOOTX64.EFI
+fi
+cat << GRUB_EFI > /mnt/target/boot/efi/EFI/BOOT/grub.cfg
+search --no-floppy --fs-uuid --set=root ${ROOT_UUID}
+set prefix=(\$root)/boot/grub
+configfile /boot/grub/grub.cfg
+GRUB_EFI
+
+cat << GRUB_MAIN > /mnt/target/boot/grub/grub.cfg
+set default=0
+set timeout=3
+menuentry "GenZ OS v2.0 — Liquid Glass" {
+    linux /boot/bzImage root=UUID=${ROOT_UUID} rw quiet loglevel=3 vt.global_cursor_default=0
+    initrd /boot/initrd.gz
+}
+GRUB_MAIN
+
+sync
+umount /mnt/target/boot/efi /mnt/target
+echo "STEP:100:Installation terminée ! Vous pouvez redémarrer."

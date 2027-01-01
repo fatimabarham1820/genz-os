@@ -25,7 +25,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             sed make binutils build-essential diffutils gcc g++ bash patch gzip bzip2 \
             perl tar cpio unzip rsync file bc findutils wget curl git python3 \
-            libncurses5-dev libelf-dev grub-pc-bin grub-efi-amd64-bin grub-common xorriso mtools libssl-dev flex bison xorriso syslinux isolinux mtools
+            libncurses5-dev libelf-dev grub-pc-bin grub-efi-amd64-bin grub-common xorriso mtools busybox-static libssl-dev flex bison xorriso syslinux isolinux mtools
 
       - name: Cache Buildroot downloads
         uses: actions/cache@v4
@@ -39,15 +39,25 @@ jobs:
         run: |
           git clone --depth 1 --branch 2025.02 https://gitlab.com/buildroot.org/buildroot.git ~/buildroot
           mkdir -p ~/buildroot-dl
-      - name: Build GRUB2 Hybrid UEFI + Legacy BIOS ISO
+      - name: Build GRUB2 Hybrid UEFI + Legacy BIOS ISO (SquashFS v2.0)
         run: |
           IMG_DIR=$(dirname "$(find . -maxdepth 4 -name bzImage | head -n 1)")
-          mkdir -p /tmp/genz-iso/boot/grub
+          # 1. Construire le mini-initramfs statique (~1.5 Mo)
+          rm -rf /tmp/mini-initrd && mkdir -p /tmp/mini-initrd/bin
+          cp /bin/busybox /tmp/mini-initrd/bin/busybox
+          cp board/genzos/initramfs-init /tmp/mini-initrd/init
+          chmod +x /tmp/mini-initrd/bin/busybox /tmp/mini-initrd/init
+          (cd /tmp/mini-initrd && find . | cpio -H newc -o | gzip -9 > /tmp/initrd.gz)
+
+          # 2. Assembler l'ISO hybride GRUB2 UEFI + Legacy avec /live/genzos.squashfs
+          rm -rf /tmp/genz-iso && mkdir -p /tmp/genz-iso/boot/grub /tmp/genz-iso/live
           cp "$IMG_DIR/bzImage" /tmp/genz-iso/boot/bzImage
-          cp "$IMG_DIR/rootfs.cpio.gz" /tmp/genz-iso/boot/initrd.gz
+          cp /tmp/initrd.gz /tmp/genz-iso/boot/initrd.gz
+          cp "$IMG_DIR/rootfs.squashfs" /tmp/genz-iso/live/genzos.squashfs
           cp board/genzos/grub.cfg /tmp/genz-iso/boot/grub/grub.cfg
           grub-mkrescue -o "$IMG_DIR/rootfs.iso9660" /tmp/genz-iso
-          ls -lh "$IMG_DIR/rootfs.iso9660"
+          ls -lh "$IMG_DIR/rootfs.iso9660" /tmp/genz-iso/live/genzos.squashfs /tmp/initrd.gz
+
 
 
 
@@ -61,15 +71,15 @@ jobs:
           make olddefconfig
           make
 
-      - name: Prepare final genz-os-v1.5.iso
+      - name: Prepare final genz-os-v2.0.iso
         run: |
           mkdir -p "${GITHUB_WORKSPACE}/dist"
-          cp ~/buildroot/output/images/rootfs.iso9660 "${GITHUB_WORKSPACE}/dist/genz-os-v1.5-x86_64.iso"
-          ls -lh "${GITHUB_WORKSPACE}/dist/genz-os-v1.5-x86_64.iso"
+          cp ~/buildroot/output/images/rootfs.iso9660 "${GITHUB_WORKSPACE}/dist/genz-os-v2.0-x86_64.iso"
+          ls -lh "${GITHUB_WORKSPACE}/dist/genz-os-v2.0-x86_64.iso"
 
       - name: Upload GenZ OS ISO Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: genz-os-v1.5-x86_64-iso
-          path: dist/genz-os-v1.5-x86_64.iso
+          name: genz-os-v2.0-x86_64-iso
+          path: dist/genz-os-v2.0-x86_64.iso
           retention-days: 14

@@ -84,3 +84,34 @@ function createShellWindow() {
 
 app.whenReady().then(createShellWindow);
 app.on('window-all-closed', () => app.quit());
+
+// GenZ Installer v2.0 IPC Handlers
+const __cp = require('child_process');
+ipcMain.handle('installer:list-disks', async () => {
+  try {
+    const out = __cp.execSync('lsblk -J -d -o NAME,SIZE,MODEL,TYPE,RM', { encoding: 'utf8' });
+    const parsed = JSON.parse(out);
+    return (parsed.blockdevices || []).filter(d => d.type === 'disk' && !d.name.startsWith('loop') && !d.name.startsWith('sr'));
+  } catch (e) { return []; }
+});
+
+ipcMain.handle('installer:run', async (event, { disk, username, password, hostname }) => {
+  return new Promise((resolve) => {
+    const proc = __cp.spawn('/usr/sbin/genz-install', [disk, username, password, hostname || 'genzos']);
+    let err = '';
+    proc.stdout.on('data', (chunk) => {
+      chunk.toString().split('\n').forEach((line) => {
+        if (line.startsWith('STEP:')) {
+          const [, pct, ...msg] = line.split(':');
+          event.sender.send('installer:progress', { pct: Number(pct), msg: msg.join(':') });
+        }
+      });
+    });
+    proc.stderr.on('data', (d) => { err += d.toString(); });
+    proc.on('close', (code) => resolve({ ok: code === 0, error: err }));
+  });
+});
+
+ipcMain.handle('installer:reboot', async () => {
+  __cp.spawn('reboot');
+});
