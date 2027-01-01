@@ -277,7 +277,7 @@
         <div id="hero-date" class="text-base lg:text-lg font-normal text-white/90 mt-1 text-drop">Samedi, 27 Déc</div>
         <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] text-white/90 backdrop-blur-md">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
-          GenZ OS 1.4 · Linux 6.12
+          GenZ OS 1.5 · Linux 6.12
         </div>
       </section>
 
@@ -803,7 +803,7 @@
             const [cmd, arg] = raw.split(/\s+/);
             if (cmd === 'help') add('Commandes : genzfetch, uname, ls, cat /system/os-release, pkg list, clear');
             else if (cmd === 'clear') out.innerHTML = '';
-            else if (cmd === 'genzfetch') add(`<pre class="text-sky-300 leading-tight my-1">  ██████╗ ███████╗███╗   ██╗███████╗\n ██╔════╝ ██╔════╝████╗  ██║╚══███╔╝  <span class="text-white">GenZ OS 1.4 Liquid Glass</span>\n ██║  ███╗█████╗  ██╔██╗ ██║  ███╔╝   <span class="text-emerald-300">Base: Buildroot (0 % Debian)</span>\n ██║   ██║██╔══╝  ██║╚██╗██║ ███╔╝    <span class="text-white">Noyau: Linux 6.12.14 x86_64</span>\n ╚██████╔╝███████╗██║ ╚████║███████╗  <span class="text-purple-300">RAM: 0.5 Go / 4 Go</span></pre>`);
+            else if (cmd === 'genzfetch') add(`<pre class="text-sky-300 leading-tight my-1">  ██████╗ ███████╗███╗   ██╗███████╗\n ██╔════╝ ██╔════╝████╗  ██║╚══███╔╝  <span class="text-white">GenZ OS 1.5 Liquid Glass</span>\n ██║  ███╗█████╗  ██╔██╗ ██║  ███╔╝   <span class="text-emerald-300">Base: Buildroot (0 % Debian)</span>\n ██║   ██║██╔══╝  ██║╚██╗██║ ███╔╝    <span class="text-white">Noyau: Linux 6.12.14 x86_64</span>\n ╚██████╔╝███████╗██║ ╚████║███████╗  <span class="text-purple-300">RAM: 0.5 Go / 4 Go</span></pre>`);
             else if (cmd === 'uname') add('Linux genzos 6.12.14-genzos #1 SMP x86_64 Buildroot GNU/Linux');
             else if (cmd === 'ls') add((vfs[arg || '/home/genz']?.children || ['Dossier introuvable']).join('   '));
             else if (cmd === 'cat') add(`<pre class="whitespace-pre-wrap text-slate-200">${esc(vfs[arg]?.content || 'Fichier introuvable')}</pre>`);
@@ -1037,5 +1037,51 @@
     })();
   </script>
 <script src="bridge.js"></script>
+
+<!-- GENZ_BOOT_SPLASH_START -->
+<div id="genz-boot-splash" style="position:fixed;inset:0;z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffffff 0%,#eaf6ff 100%);transition:opacity 0.7s ease,transform 0.7s ease;font-family:system-ui,-apple-system,sans-serif;">
+  <style>
+    @keyframes gzLeft { 0%{transform:translateX(14px);opacity:0} 45%{transform:translateX(0);opacity:1} 100%{transform:translateX(-8px);opacity:1} }
+    @keyframes gzRight { 0%{transform:translateX(-14px);opacity:0} 45%{transform:translateX(0);opacity:1} 100%{transform:translateX(8px);opacity:1} }
+    @keyframes gzSlash { 0%{transform:scale(0.6) translateY(-18px);opacity:0} 60%{transform:scale(1.06) translateY(0);opacity:1} 100%{transform:scale(1) translateY(0);opacity:1} }
+    @keyframes gzBar { 0%{width:0%} 65%{width:78%} 100%{width:100%} }
+    #gz-ge { animation: gzLeft 1.1s cubic-bezier(.22,1,.36,1) forwards; }
+    #gz-n  { animation: gzRight 1.1s cubic-bezier(.22,1,.36,1) forwards; }
+    #gz-z  { animation: gzSlash 0.95s cubic-bezier(.22,1,.36,1) 0.2s both; transform-origin: center; }
+    #gz-fill { animation: gzBar 2.5s cubic-bezier(.4,0,.2,1) forwards; }
+  </style>
+  <svg width="340" height="140" viewBox="0 0 340 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <g id="gz-ge">
+      <text x="48" y="96" fill="#38BDF8" font-size="68" font-weight="800" letter-spacing="2">GE</text>
+    </g>
+    <g id="gz-z">
+      <polygon points="154,26 218,26 174,104 214,104 206,118 142,118 186,40 146,40" fill="#0EA5E9"/>
+      <line x1="158" y1="112" x2="188" y2="54" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round"/>
+      <line x1="194" y1="90" x2="222" y2="36" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g id="gz-n">
+      <text x="226" y="96" fill="#38BDF8" font-size="68" font-weight="800">N</text>
+    </g>
+  </svg>
+  <div style="margin-top:4px;font-size:13px;font-weight:700;letter-spacing:0.32em;color:#0284C7;text-transform:uppercase;">GENZ GROUP</div>
+  <div style="margin-top:26px;width:220px;height:5px;border-radius:999px;background:rgba(56,189,248,0.2);overflow:hidden;">
+    <div id="gz-fill" style="height:100%;border-radius:999px;background:linear-gradient(90deg,#38BDF8,#0EA5E9);width:0%;"></div>
+  </div>
+  <div style="margin-top:14px;font-size:12px;color:#64748B;letter-spacing:0.06em;">GenZ OS v1.5 · Linux 6.12 · Liquid Glass</div>
+</div>
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      const s = document.getElementById('genz-boot-splash');
+      if (s) {
+        s.style.opacity = '0';
+        s.style.transform = 'scale(1.03)';
+        setTimeout(() => s.remove(), 750);
+      }
+    }, 2800);
+  });
+</script>
+<!-- GENZ_BOOT_SPLASH_END -->
+
 </body>
 </html>
