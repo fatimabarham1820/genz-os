@@ -39,28 +39,6 @@ jobs:
         run: |
           git clone --depth 1 --branch 2025.02 https://gitlab.com/buildroot.org/buildroot.git ~/buildroot
           mkdir -p ~/buildroot-dl
-      - name: Build GRUB2 Hybrid UEFI + Legacy BIOS ISO (SquashFS v2.0)
-        run: |
-          IMG_DIR=$(dirname "$(find . -maxdepth 4 -name bzImage | head -n 1)")
-          # 1. Construire le mini-initramfs statique (~1.5 Mo)
-          rm -rf /tmp/mini-initrd && mkdir -p /tmp/mini-initrd/bin
-          cp /bin/busybox /tmp/mini-initrd/bin/busybox
-          cp board/genzos/initramfs-init /tmp/mini-initrd/init
-          chmod +x /tmp/mini-initrd/bin/busybox /tmp/mini-initrd/init
-          (cd /tmp/mini-initrd && find . | cpio -H newc -o | gzip -9 > /tmp/initrd.gz)
-
-          # 2. Assembler l'ISO hybride GRUB2 UEFI + Legacy avec /live/genzos.squashfs
-          rm -rf /tmp/genz-iso && mkdir -p /tmp/genz-iso/boot/grub /tmp/genz-iso/live
-          cp "$IMG_DIR/bzImage" /tmp/genz-iso/boot/bzImage
-          cp /tmp/initrd.gz /tmp/genz-iso/boot/initrd.gz
-          cp "$IMG_DIR/rootfs.squashfs" /tmp/genz-iso/live/genzos.squashfs
-          cp board/genzos/grub.cfg /tmp/genz-iso/boot/grub/grub.cfg
-          grub-mkrescue -o "$IMG_DIR/rootfs.iso9660" /tmp/genz-iso
-          ls -lh "$IMG_DIR/rootfs.iso9660" /tmp/genz-iso/live/genzos.squashfs /tmp/initrd.gz
-
-
-
-
       - name: Configure and compile GenZ OS (x86_64 ISO)
         env:
           BR2_DL_DIR: /home/runner/buildroot-dl
@@ -76,6 +54,26 @@ jobs:
           mkdir -p "${GITHUB_WORKSPACE}/dist"
           cp ~/buildroot/output/images/rootfs.iso9660 "${GITHUB_WORKSPACE}/dist/genz-os-v2.0-x86_64.iso"
           ls -lh "${GITHUB_WORKSPACE}/dist/genz-os-v2.0-x86_64.iso"
+
+      - name: Build GRUB2 Hybrid UEFI + Legacy BIOS ISO (SquashFS v2.0)
+        run: |
+          IMG_DIR=$(dirname "$(find . -name bzImage -type f | head -n 1)")
+          echo "IMG_DIR=$IMG_DIR"
+          rm -rf /tmp/mini-initrd && mkdir -p /tmp/mini-initrd/bin
+          cp /bin/busybox /tmp/mini-initrd/bin/busybox
+          cp board/genzos/initramfs-init /tmp/mini-initrd/init
+          chmod +x /tmp/mini-initrd/bin/busybox /tmp/mini-initrd/init
+          (cd /tmp/mini-initrd && find . | cpio -H newc -o | gzip -9 > /tmp/initrd.gz)
+
+          rm -rf /tmp/genz-iso && mkdir -p /tmp/genz-iso/boot/grub /tmp/genz-iso/live
+          cp "$IMG_DIR/bzImage" /tmp/genz-iso/boot/bzImage
+          cp /tmp/initrd.gz /tmp/genz-iso/boot/initrd.gz
+          cp "$IMG_DIR/rootfs.squashfs" /tmp/genz-iso/live/genzos.squashfs
+          cp board/genzos/grub.cfg /tmp/genz-iso/boot/grub/grub.cfg
+          grub-mkrescue -o "$IMG_DIR/rootfs.iso9660" /tmp/genz-iso
+          cp "$IMG_DIR/rootfs.iso9660" "$IMG_DIR/genz-os-v2.0-x86_64.iso"
+          find . -maxdepth 3 -name "genz-os-*.iso" -exec cp "$IMG_DIR/rootfs.iso9660" {} \;
+          ls -lh "$IMG_DIR/rootfs.iso9660" /tmp/genz-iso/live/genzos.squashfs /tmp/initrd.gz
 
       - name: Upload GenZ OS ISO Artifact
         uses: actions/upload-artifact@v4
